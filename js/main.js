@@ -145,10 +145,12 @@ function initForm() {
   $("#bar").addEventListener("click", () => openPop("popRes"));
   document.addEventListener("click", (e) => {
     const o = e.target.closest("[data-pop]"); if (o) { openPop(o.dataset.pop); return; }
-    const c = e.target.closest("[data-popclose]"); if (c) { c.closest(".popup").hidden = true; return; }
-    if (e.target.classList?.contains("popup")) e.target.hidden = true; // 外側（暗い所）を押しても閉じる
+    const c = e.target.closest("[data-popclose]"); if (c) { closePop(c.closest(".popup")); return; }
+    if (e.target.classList?.contains("popup")) closePop(e.target); // 外側（暗い所）を押しても閉じる
   });
   initSteps();
+  placeCards();
+  PHONE.addEventListener("change", placeCards);
   $("#discLink").addEventListener("click", () => openDisclaimer(false));
   let seen = null; try { seen = localStorage.getItem(DISC_KEY); } catch {}
   if (!seen) openDisclaimer(true);
@@ -164,6 +166,30 @@ function openPop(id) {
   document.querySelectorAll(".popup").forEach((p) => (p.hidden = p.id !== id));
   const p = document.getElementById(id);
   p.querySelector(".popBody").scrollTop = 0;
+  document.querySelectorAll("#phNav [data-pop]").forEach((b) => b.classList.toggle("on", b.dataset.pop === id));
+  setHalf(p.classList.contains("half"));
+}
+function closePop(p) {
+  p.hidden = true;
+  document.querySelectorAll("#phNav [data-pop]").forEach((b) => b.classList.remove("on"));
+  setHalf(false);
+}
+// 入力のポップアップ（下半分）を開いている間は、3D図を上半分に縮めて全体が見えるように合わせ直す
+function setHalf(on) {
+  if (document.body.classList.contains("halfopen") === on) return;
+  document.body.classList.toggle("halfopen", on);
+  requestAnimationFrame(() => requestAnimationFrame(() => viewer?.refit?.()));
+}
+// スマホ（横幅900px未満）では「部材と断面」「荷重」をポップアップの中へ、PC では元の場所へ
+const PHONE = window.matchMedia("(max-width: 899px)");
+function placeCards() {
+  const foot = document.getElementById("stepFoot");
+  for (const [card, pop] of [["cMember", "popMember"], ["cLoad", "popLoad"]]) {
+    const c = document.getElementById(card);
+    if (PHONE.matches) { document.querySelector(`#${pop} .popBody`).appendChild(c); c.hidden = false; }
+    else foot.parentNode.insertBefore(c, foot);
+  }
+  if (!PHONE.matches) { document.querySelectorAll(".popup.half").forEach((p) => (p.hidden = true)); setHalf(false); goStep(step, true); }
 }
 const STEP_KEY = "steelcalc-beginner-step";
 let step = 0;
@@ -179,7 +205,7 @@ function initSteps() {
 }
 function goStep(i, quiet) {
   step = Math.max(0, Math.min(STEPS.length - 1, i));
-  STEPS.forEach(([id], k) => { document.getElementById(id).hidden = k !== step; });
+  STEPS.forEach(([id], k) => { document.getElementById(id).hidden = !PHONE.matches && k !== step; });
   document.getElementById("stepSel").value = String(step);
   const prev = STEPS[step - 1], next = STEPS[step + 1];
   document.querySelectorAll("#stepNav [data-step]").forEach((b) => (b.disabled = b.dataset.step === "-1" ? !prev : !next));
@@ -253,7 +279,7 @@ function renderBar() {
   const r = lastRes;
   if (busy) $("#bar").innerHTML = `<span class="mute">計算中…</span>`;
   else if (!r) $("#bar").innerHTML = `<span class="mute">${lastErr ? "計算できませんでした" : "入力を確かめてください"}</span>`;
-  else $("#bar").innerHTML = `<span>検定比 <b class="${r.ok ? "ok" : "ng"}">${n(r.ratio, 2)}</b> <b class="${r.ok ? "ok" : "ng"}">${r.ok ? "OK" : "NG"}</b></span><span>たわみ ${r.delta[0] > 0 ? `1/${Math.round(r.lb / r.delta[0])}` : "-"}</span>`;
+  else $("#bar").innerHTML = `<span>検定比 <b class="${r.ok ? "ok" : "ng"}">${n(r.ratio, 2)}</b> <b class="${r.ok ? "ok" : "ng"}">${r.ok ? "OK" : "NG"}</b></span><span class="dl">${["強軸", "弱軸"].map((t, i) => `<span>${t} ${r.delta[i] > 0 ? `δ=${n(r.delta[i], 2)}mm 1/${Math.round(r.lb / r.delta[i])}` : "-"}</span>`).join("")}</span>`;
 }
 function renderResult() {
   renderBar();

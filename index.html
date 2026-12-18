@@ -24,6 +24,13 @@
 <div class="v3" id="v3d"></div>
 
 <main id="main">
+  <!-- スマホ：4つの項目はボタンで開くポップアップ（2026-12-18 ユーザー指示）。PC では隠す -->
+  <nav class="phnav" id="phNav">
+    <button type="button" data-pop="popMember">部材と断面</button>
+    <button type="button" data-pop="popLoad">荷重</button>
+    <button type="button" data-pop="popRes">結果</button>
+    <button type="button" data-pop="popExp">解説</button>
+  </nav>
   <nav class="stepnav" id="stepNav">
     <button type="button" class="stepbtn" data-step="-1" aria-label="前の項目">←</button>
     <select id="stepSel" aria-label="入力する項目"></select>
@@ -64,6 +71,8 @@
 
 <button type="button" class="bar" id="bar"></button>
 <!-- 結果・解説はポップアップ（2026-12-18 ユーザー指示）。上の帯のボタンで開く -->
+<div class="popup half" id="popMember" hidden><div class="popIn" role="dialog"><div class="popHead"><b>部材と断面</b><button type="button" class="icon" data-popclose aria-label="閉じる">✕</button></div><div class="popBody"></div></div></div>
+<div class="popup half" id="popLoad" hidden><div class="popIn" role="dialog"><div class="popHead"><b>荷重</b><button type="button" class="icon" data-popclose aria-label="閉じる">✕</button></div><div class="popBody"></div></div></div>
 <div class="popup" id="popRes" hidden><div class="popIn" role="dialog" aria-modal="true"><div class="popHead"><b>結果</b><button type="button" class="icon" data-popclose aria-label="閉じる">✕</button></div><div class="popBody">
   <section class="card result" id="cRes">
     

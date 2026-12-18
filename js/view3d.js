@@ -590,6 +590,8 @@ export function createViewer(root) {
   }
 
   return {
+    // 表示領域の大きさが変わったとき（スマホで入力のポップアップを開いたときなど）に、図全体が入るよう合わせ直す
+    refit() { resize(); if (st.m) setCam(); },
     update(m, secDef, props, res) {
       // 断面が変わったときと、長さが大きく変わったときだけ視点を合わせ直す（入力中に視点が跳ねないように）
       const secChanged = st.sec?.key !== secDef?.key;

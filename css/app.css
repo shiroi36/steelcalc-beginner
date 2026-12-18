@@ -239,11 +239,29 @@ ul.ll li { margin: 6px 0; }
 .popBody .card { margin-bottom: 0; }
 
 /* 入力するところは黄色の網がけ（2026-12-18 ユーザー指示） */
-main input:not([type=checkbox]):not([type=radio]):not([readonly]), main select:not(#stepSel), .sheet input:not([type=checkbox]):not([type=radio]):not([readonly]), .sheet select, main .seg, .sheet .seg, main .pick, .sheet .pics button { background-color: #fff6c2; }
-main input.bad, .sheet input.bad { background-color: var(--ngbg); }
+main input:not([type=checkbox]):not([type=radio]):not([readonly]), main select:not(#stepSel), .popup input:not([type=checkbox]):not([type=radio]):not([readonly]), .popup select, .popup .seg, .popup .pick, .sheet input:not([type=checkbox]):not([type=radio]):not([readonly]), .sheet select, main .seg, .sheet .seg, main .pick, .sheet .pics button { background-color: #fff6c2; }
+main input.bad, .sheet input.bad, .popup input.bad { background-color: var(--ngbg); }
 .seg button.on { background-color: #fff; }
 .sheet .pics button.on { background-color: var(--pri2); }
 .v3lead { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .linkbtn { border: 0; background: none; padding: 0; color: var(--pri); text-decoration: underline; font: inherit; }
 .disc ul { padding-left: 1.2em; margin: 6px 0; } .disc li { margin: 4px 0; }
 .discok { display: block; width: 100%; margin-top: 12px; }
+
+/* スマホ：4つの項目のボタンとポップアップ（2026-12-18 ユーザー指示） */
+.phnav { display: none; }
+.bar .dl { display: inline-flex; flex-direction: column; line-height: 1.25; font-size: 12px; text-align: left; }
+@media (max-width: 899px) {
+  .top .topbtn, .stepnav, .stepfoot { display: none; }
+  .phnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
+  .phnav button { border: 0; border-radius: 10px; padding: 9px 2px; background: var(--pri); color: #fff; font-weight: 700; font-size: 13px; }
+  .phnav button.on { background: #f59e0b; color: #111827; }
+  .v3 { height: calc(100dvh - 42px - 50px - 48px); max-height: none; }
+  body.halfopen .v3 { height: calc(100dvh - 42px - 48px - 56vh); }
+  /* 入力のポップアップは下の検定比の帯の上に出す（入力しながら検定比と3D図が見える） */
+  .popup.half { background: transparent; pointer-events: none; align-items: flex-end; padding: 0; bottom: 48px; }
+  .popup.half .popIn { pointer-events: auto; height: 56vh; max-width: none; border-radius: 14px 14px 0 0; }
+  .popup.half .popHead { padding: 2px 6px 2px 12px; }
+  .popup.half .popBody { padding: 6px; }
+  .popup.half .card { box-shadow: none; }
+}

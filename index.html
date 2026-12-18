@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鉄骨計算">
+<title>鉄骨部材の計算（初学者向け）</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <button type="button" class="icon" id="menuBtn" aria-label="メニュー">☰</button>
+  <div class="ttl"><b>鉄骨部材の計算</b><small>初学者向け・単純梁</small></div>
+  <button type="button" class="memb" id="memberBtn" aria-label="部材を切り替える"><span id="memberName"></span> ▾</button>
+</header>
+
+<div class="v3" id="v3d"></div>
+
+<main id="main">
+  <nav class="stepnav" id="stepNav">
+    <button type="button" class="stepbtn" data-step="-1" aria-label="前の項目">←</button>
+    <select id="stepSel" aria-label="入力する項目"></select>
+    <button type="button" class="stepbtn" data-step="1" aria-label="次の項目">→</button>
+  </nav>
+  <section class="card" id="cMember">
+    <h2><span class="no">1</span>部材と断面</h2>
+    <label class="f">部材名<input id="fName" type="text" autocomplete="off"></label>
+
+    <h3 class="subh">スパン</h3>
+    <div class="spanfig" id="spanFig"></div>
+    <label class="f">支点間距離（スパン）L<span class="u"><input id="fL" type="text" inputmode="decimal" autocomplete="off">mm</span></label>
+    <div class="f"><span>横座屈 <button type="button" class="term" data-term="ltb">?</button></span><div class="seg" id="fFb"><button type="button" data-v="off">考えない</button><button type="button" data-v="on">考える</button></div></div>
+    <div id="lbBox">
+      <div class="f">横補剛の間隔 lb<div class="seg" id="fLbMode"><button type="button" data-v="L">スパン L</button><button type="button" data-v="value">指定する</button></div></div>
+      <label class="f" id="lbVal">間隔<span class="u"><input id="fLb" type="text" inputmode="decimal" autocomplete="off">mm</span></label>
+    </div>
+    <div class="fbfc" id="fbfc"></div>
+
+    <h3 class="subh">断面</h3>
+    <button type="button" class="pick" id="secBtn"></button>
+    <div class="f">鋼材<div class="seg" id="fSteel"><button type="button" data-v="ss400">SS400</button><button type="button" data-v="sm490">SM490</button></div></div>
+    <div class="f"><span>検討の種類 <button type="button" class="term" data-term="term">?</button></span><div class="seg" id="fTerm"><button type="button" data-v="sustained">長期</button><button type="button" data-v="short">短期</button></div></div>
+    <p class="hint" id="hTerm"></p>
+  </section>
+
+  <section class="card" id="cLoad">
+    <h2><span class="no">2</span>荷重</h2>
+    <div id="loadList"></div>
+    <button type="button" class="add" id="addLoad">＋ 荷重を足す</button>
+    <label class="f nrow"><span>軸力 N（圧縮） <button type="button" class="term" data-term="N">?</button></span><span class="u"><input id="fN" type="text" inputmode="decimal" autocomplete="off">kN</span></label>
+    <div class="figs" id="beamFigs"></div>
+  </section>
+
+  <section class="card result" id="cRes">
+    <h2><span class="no">3</span>結果</h2>
+    <div id="msgs"></div>
+    <div id="res"></div>
+  </section>
+
+  <section class="card" id="cExp">
+    <h2><span class="no">4</span>解説（なぜこの値になるか）</h2>
+    <div id="exp"><p class="mute">計算すると、ここに式と値が出ます。</p></div>
+  </section>
+  <div class="stepfoot" id="stepFoot"></div>
+  <p class="foot">計算は SteelMemberController（社内の鉄骨部材計算）と同じ式です。接合部（ガセット・ボルト）は検討しません。</p>
+</main>
+
+<button type="button" class="bar" id="bar"></button>
+<div class="sheet" id="sheet" hidden><div class="sheetIn" role="dialog" aria-modal="true"><div class="sheetHead"><b id="sheetTitle"></b><button type="button" class="icon" id="sheetClose" aria-label="閉じる">✕</button></div><div class="sheetBody" id="sheetBody"></div></div></div>
+<input type="file" id="fileIn" accept=".xml,text/xml,application/xml" hidden>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

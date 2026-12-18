@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<root>
+
+    <!-- ファイル名=%小梁計算%.xmlとすると、自動的にプログラムが読み込んで計算することとしました。 -->
+    <!--数字の入力はexp4jでの入力形式ですので、ある程度の計算式は可能です-->
+    <!--https://mvnrepository.com/artifact/net.objecthunter/exp4j/0.4.8-->
+    <!--https://salumarine.com/how-to-evaluate-mathematical-expression-string-in-java/-->
+
+    <!--ここから屋根鉄骨梁・間柱・耐風梁の計算設定-->
+    <calcs>
+
+        <calc>
+            <beam sec="m15" l="7500" mat="ss400forshort">
+                荷重入力のサンプルファイル
+            </beam>
+            <isfbdegration>false</isfbdegration>
+            <axialforce>30000</axialforce>
+
+            <pointload isstrong="true" pl="3500"      p="2.5*1.9*1000"        >nizuri</pointload>
+            <taper     isstrong="true" sl="0"        tl="0"  wl="7650" w="0.6">nizuri</taper>
+            <interval  isstrong="true" w="3.1*4.0" bnum="2"                   >1fwind</interval>
+            <uniform   isstrong="true" w="4.0"                                >nizuri</uniform>
+
+            <gusset gsec="none" gmat="ss400forshort" glg="2700">h250t12f10tm20</gusset>
+        </calc>
+
+        <calc>
+            <beam sec="m390" l="9999" mat="ss400forshort">
+                1本吊りのサンプル L=9999mm 支配幅4.44m
+            </beam>
+            <isfbdegration>false</isfbdegration>
+            <axialforce>0</axialforce>
+
+            <uniform   isstrong="false" w="4.44"                                    >wall</uniform>
+            <pointload isstrong="false" pl="9999*1/2" p="-1.25*9999/2000*4.44*1000" >wall</pointload>
+            
+            <gusset gsec="none" gmat="ss400forshort" glg="2700">h250t12f10tm20</gusset>
+        </calc>
+
+        <calc>
+            <beam sec="m390" l="9999" mat="ss400forshort">
+                2本吊りのサンプル L=9999mm 支配幅4.44m
+            </beam>
+            <isfbdegration>false</isfbdegration>
+            <axialforce>0</axialforce>
+
+            <uniform   isstrong="false" w="4.44"                                     >wall</uniform>
+            <pointload isstrong="false" pl="9999*1/3" p="-1.0995*9999/3000*4.44*1000">wall</pointload>
+            <pointload isstrong="false" pl="9999*2/3" p="-1.0995*9999/3000*4.44*1000">wall</pointload>
+
+            <gusset gsec="none" gmat="ss400forshort" glg="2700">h250t12f10tm20</gusset>
+        </calc>
+
+        
+        <calc>
+            <beam sec="m390" l="9999" mat="ss400forshort">
+                3本吊りのサンプル L=9999mm 支配幅4.44m
+            </beam>
+            <isfbdegration>false</isfbdegration>
+            <axialforce>0</axialforce>
+
+            <uniform   isstrong="false" w="4.4"                                       >wall</uniform>
+            <pointload isstrong="false" pl="9999*1/4" p="-1.14285*9999/4000*4.4*1000" >wall</pointload>
+            <pointload isstrong="false" pl="9999*2/4" p="-0.92858*9999/4000*4.4*1000" >wall</pointload>
+            <pointload isstrong="false" pl="9999*3/4" p="-1.14285*9999/4000*4.4*1000" >wall</pointload>
+            
+            <gusset gsec="none" gmat="ss400forshort" glg="2700">h250t12f10tm20</gusset>
+        </calc>
+
+
+    </calcs>
+
+    <!--各計算時の荷重の設定情報です。-->
+    <!-- このタグは<uniform><interval><pointload><taper>のtextcontentを参照する関係となります。
+    指定する荷重値は固定とか積載とかではなく、単なる荷重値となります。 -->
+    <loads>
+
+        <!--駐車場の小梁
+        kN/m2-->
+        <!-- valueには床荷重kN/m2を入力してください。 -->
+        <load value="1.6" name="屋根小梁">roof</load>
+        <load value="0.8" name="壁荷重">wall</load>
+        <load value="2.5" name="荷摺り荷重">nizuri</load>
+        <load value="0.8" name="屋根大梁">yanekohari</load>
+        <load value="1.3" name="1F風荷重">1fwind</load>
+        <load value="1.5" name="2F風荷重">2fwind</load>
+        <load value="1.3+2.95+0.4+2.75" name="店舗小梁">storebeam</load>
+
+        <!--以下はXML入力上必要な荷重設定です。-->
+        <load value="1.0" name="単位荷重">unit</load><!--全て倍率を一倍-->
+
+    </loads>
+
+    <!--材料の設定情報です。材料の設定を切り替えることにより、長短期の検討を分けます-->
+    <materials>
+        <!--材料だけど2通りしかないのでとりあえず以下のみでOKかな-->
+        <!-- SS400で長期の検討をしたい場合 -->
+        <material>ss400forsustained</material>
+        <!-- ss400で短期の検討をしたい場合 -->
+        <material>ss400forshort</material>
+        <!-- SM490で長期の検討をしたい場合 -->
+        <material>sm490forsustained</material>
+        <!-- SM490で短期の検討をしたい場合 -->
+        <material>sm490forshort</material>
+    </materials>
+
+    <bolts>
+        <!--材料だけど2通りしかないのでとりあえず以下のみでOKかな-->
+        <bolt type="f8t" d="16">f8tm16</bolt>
+        <bolt type="f8t" d="20">f8tm20</bolt>
+        <bolt type="f8t" d="22">f8tm22</bolt>
+        <bolt type="f8t" d="24">f8tm24</bolt>
+        <bolt type="f10t" d="16">f10tm16</bolt>
+        <bolt type="f10t" d="20">f10tm20</bolt>
+        <bolt type="f10t" d="22">f10tm22</bolt>
+        <bolt type="f10t" d="24">f10tm24</bolt>
+        <bolt type="shtb" d="16">shtbm16</bolt>
+        <bolt type="shtb" d="20">shtbm20</bolt>
+        <bolt type="shtb" d="22">shtbm22</bolt>
+        <bolt type="shtb" d="24">shtbm24</bolt>
+        <bolt type="12g" d="16">12gm16</bolt>
+        <bolt type="12g" d="20">12gm20</bolt>
+        <bolt type="12g" d="22">12gm22</bolt>
+        <bolt type="12g" d="24">12gm24</bolt>
+    </bolts>
+    
+
+    <gussets>
+        <gusset m="2" n="2" p="60" t="12" bolt="f10tm20">h250t12f10tm20</gusset>
+        <gusset m="2" n="1" p="60" t="6" bolt="f10tm20">h250t6f10tm20</gusset>
+        <gusset m="2" n="1" p="60" t="9" bolt="f10tm16">h250t9f10tm16</gusset>
+        <gusset m="4" n="1" p="60" t="9" bolt="f10tm20">h400t9f10tm20</gusset>
+        <gusset m="4" n="1" p="90" t="9" bolt="f10tm20">h450t9f10tm20</gusset>
+        <gusset m="4" n="1" p="90" t="9" bolt="f10tm20">h500t9f10tm20</gusset>
+        <gusset m="6" n="1" p="60" t="12" bolt="f10tm22">h500t12f10tm22</gusset>
+        <gusset m="5" n="1" p="90" t="12" bolt="f10tm22">h600t12f10tm22</gusset>
+        <gusset m="8" n="1" p="60" t="16" bolt="f10tm22">h700t16f10tm22</gusset>
+        <gusset m="12" n="1" p="60" t="16" bolt="f10tm22">h900t16f10tm22</gusset>
+    </gussets>
+
+    <!--梁の設定情報-->
+    <sections>
+        <!--以下のようにエックスX：X-Ray
+        で区切って断面入力します。一応h-のprefixをつけました-->
+        <!--細幅シリーズなのでprifixにnつけました-->
+        <section size="h-198x99x4.5x7x8">n19</section>
+        <section size="h-200x100x5.5x8x8">n20</section>
+        <section size="h-248x124x5x8x8">n24</section>
+        <section size="h-250x125x6x9x8">n25</section>
+        <section size="h-298x149x5.5x8x13">n29</section>
+        <section size="h-300x150x6.5x9x13">n30</section>
+        <section size="h-346x174x6x9x13">n34</section>
+        <section size="h-350x175x7x11x13">n35</section>
+        <section size="h-396x199x7x11x13">n39</section>
+        <section size="h-400x200x8x13x13">n40</section>
+        <section size="h-446x199x8x12x13">n44</section>
+        <section size="h-450x200x9x14x13">n45</section>
+        <section size="h-496x199x9x14x13">n49</section>
+        <section size="h-500x200x10x16x13">n50</section>
+        <section size="h-596x199x10x15x13">n59</section>
+        <section size="h-600x200x11x17x13">n60</section>
+        <!--中幅シリーズなのでprifixにmつけました-->
+        <section size="h-148x100x6x9x8">m15</section>
+        <section size="h-244x175x7x11x8">m24</section>
+        <section size="h-390x300x10x16x13">m390</section>
+        <section size="h-488x300x11x18x13">m488</section>
+        <section size="h-588x300x12x20x13">m588</section>
+        <!--広幅シリーズなのでprifixにwつけました-->
+        <section size="h-100x100x6x8x8">w10</section>
+
+        <!-- リップ溝形鋼 -->
+        <section size="manual" name="rc-250x75x25x4.5" fbdeg="1" A="18.92*100" Ix="1690*10000" Iy="129*10000" Zx="135*1000" Zy="23.8*1000" ib="2.62*10">rc-250x75x25x4.5</section>
+        <section size="manual" name="rc-200x75x25x4.5" fbdeg="1" A="16.67*100" Ix="990*10000" Iy="121*10000" Zx="99*1000" Zy="23.3*1000" ib="2.69*10">rc-200x75x25x4.5</section>
+        <section size="manual" name="rc-200x75x25x3.2" fbdeg="1" A="12.13*100" Ix="736*10000" Iy="92.3*10000" Zx="73.6*1000" Zy="17.8*1000" ib="2.76*10">rc-200x75x25x3.2</section>
+        <section size="manual" name="rc-200x75x20x4.5" fbdeg="1" A="16.22*100" Ix="963*10000" Iy="109*10000" Zx="96.3*1000" Zy="20.6*1000" ib="2.6*10">rc-200x75x20x4.5</section>
+        <section size="manual" name="rc-200x75x20x3.2" fbdeg="1" A="11.81*100" Ix="716*10000" Iy="84.1*10000" Zx="71.6*1000" Zy="15.8*1000" ib="2.67*10">rc-200x75x20x3.2</section>
+        <section size="manual" name="rc-150x75x25x4.5" fbdeg="1" A="14.42*100" Ix="501*10000" Iy="109*10000" Zx="66.9*1000" Zy="22.5*1000" ib="2.75*10">rc-150x75x25x4.5</section>
+        <section size="manual" name="rc-150x75x20x3.2" fbdeg="1" A="10.21*100" Ix="366*10000" Iy="76.4*10000" Zx="48.9*1000" Zy="15.3*1000" ib="2.74*10">rc-150x75x20x3.2</section>
+        <section size="manual" name="rc-150x65x20x3.2" fbdeg="1" A="9.567*100" Ix="332*10000" Iy="53.8*10000" Zx="44.3*1000" Zy="12.2*1000" ib="2.37*10">rc-150x65x20x3.2</section>
+        <section size="manual" name="rc-150x65x20x2.3" fbdeg="1" A="7.012*100" Ix="248*10000" Iy="41.1*10000" Zx="33*1000" Zy="9.37*1000" ib="2.42*10">rc-150x65x20x2.3</section>
+        <section size="manual" name="rc-150x50x20x3.2" fbdeg="1" A="8.607*100" Ix="280*10000" Iy="28.3*10000" Zx="37.4*1000" Zy="8.19*1000" ib="1.81*10">rc-150x50x20x3.2</section>
+        <section size="manual" name="rc-150x50x20x2.3" fbdeg="1" A="6.322*100" Ix="210*10000" Iy="21.9*10000" Zx="28*1000" Zy="6.33*1000" ib="1.86*10">rc-150x50x20x2.3</section>
+        <section size="manual" name="rc-125x50x20x3.2" fbdeg="1" A="7.807*100" Ix="181*10000" Iy="26.6*10000" Zx="29*1000" Zy="8.02*1000" ib="1.85*10">rc-125x50x20x3.2</section>
+        <section size="manual" name="rc-125x50x20x2.3" fbdeg="1" A="5.747*100" Ix="137*10000" Iy="20.6*10000" Zx="21.9*1000" Zy="6.22*1000" ib="1.89*10">rc-125x50x20x2.3</section>
+        <section size="manual" name="rc-120x60x20x3.2" fbdeg="1" A="8.287*100" Ix="186*10000" Iy="40.9*10000" Zx="31*1000" Zy="10.5*1000" ib="2.22*10">rc-120x60x20x3.2</section>
+        <section size="manual" name="rc-120x60x20x2.3" fbdeg="1" A="6.092*100" Ix="140*10000" Iy="31.3*10000" Zx="23.3*1000" Zy="8.1*1000" ib="2.27*10">rc-120x60x20x2.3</section>
+        <section size="manual" name="rc-100x50x20x3.2" fbdeg="1" A="7.007*100" Ix="107*10000" Iy="24.5*10000" Zx="21.3*1000" Zy="7.81*1000" ib="1.87*10">rc-100x50x20x3.2</section>
+        <section size="manual" name="rc-100x50x20x2.3" fbdeg="1" A="5.172*100" Ix="80.7*10000" Iy="19*10000" Zx="16.1*1000" Zy="6.06*1000" ib="1.92*10">rc-100x50x20x2.3</section>
+        <section size="manual" name="rc-100x50x20x1.6" fbdeg="1" A="3.672*100" Ix="58.4*10000" Iy="14*10000" Zx="11.7*1000" Zy="4.47*1000" ib="1.95*10">rc-100x50x20x1.6</section>
+        <section size="manual" name="rc-75x45x15x2.3" fbdeg="1" A="4.137*100" Ix="37.1*10000" Iy="11.8*10000" Zx="9.9*1000" Zy="4.24*1000" ib="1.69*10">rc-75x45x15x2.3</section>
+        <section size="manual" name="rc-75x45x15x1.6" fbdeg="1" A="2.952*100" Ix="27.1*10000" Iy="8.71*10000" Zx="7.24*1000" Zy="3.13*1000" ib="1.72*10">rc-75x45x15x1.6</section>
+        <section size="manual" name="rc-60x30x10x2.3" fbdeg="1" A="2.872*100" Ix="15.6*10000" Iy="3.32*10000" Zx="5.2*1000" Zy="1.71*1000" ib="1.07*10">rc-60x30x10x2.3</section>
+        <section size="manual" name="rc-60x30x10x1.6" fbdeg="1" A="2.072*100" Ix="11.6*10000" Iy="2.56*10000" Zx="3.88*1000" Zy="1.32*1000" ib="1.11*10">rc-60x30x10x1.6</section>
+
+        <!-- stkr -->
+        <section size="manual" name="stkr-50x1.6" fbdeg="1" A="3.032*100" Ix="11.7*10000" Iy="11.7*10000" Zx="4.68*1000" Zy="4.68*1000" ib="1.96*10">stkr-50x1.6</section>
+        <section size="manual" name="stkr-50x2.3" fbdeg="1" A="4.252*100" Ix="15.9*10000" Iy="15.9*10000" Zx="6.34*1000" Zy="6.34*1000" ib="1.93*10">stkr-50x2.3</section>
+        <section size="manual" name="stkr-50x3.2" fbdeg="1" A="5.727*100" Ix="20.4*10000" Iy="20.4*10000" Zx="8.16*1000" Zy="8.16*1000" ib="1.89*10">stkr-50x3.2</section>
+        <section size="manual" name="stkr-50x4.5" fbdeg="1" A="7.669*100" Ix="25.5*10000" Iy="25.5*10000" Zx="10.2*1000" Zy="10.2*1000" ib="1.82*10">stkr-50x4.5</section>
+        <section size="manual" name="stkr-50x6" fbdeg="1" A="9.633*100" Ix="29.5*10000" Iy="29.5*10000" Zx="11.8*1000" Zy="11.8*1000" ib="1.75*10">stkr-50x6</section>
+        <section size="manual" name="stkr-60x1.6" fbdeg="1" A="3.672*100" Ix="20.7*10000" Iy="20.7*10000" Zx="6.89*1000" Zy="6.89*1000" ib="2.37*10">stkr-60x1.6</section>
+        <section size="manual" name="stkr-60x2.3" fbdeg="1" A="5.172*100" Ix="28.3*10000" Iy="28.3*10000" Zx="9.44*1000" Zy="9.44*1000" ib="2.34*10">stkr-60x2.3</section>
+        <section size="manual" name="stkr-60x3.2" fbdeg="1" A="7.007*100" Ix="36.9*10000" Iy="36.9*10000" Zx="12.3*1000" Zy="12.3*1000" ib="2.3*10">stkr-60x3.2</section>
+        <section size="manual" name="stkr-60x4.5" fbdeg="1" A="9.469*100" Ix="47.2*10000" Iy="47.2*10000" Zx="15.7*1000" Zy="15.7*1000" ib="2.23*10">stkr-60x4.5</section>
+        <section size="manual" name="stkr-60x6" fbdeg="1" A="12.03*100" Ix="56.1*10000" Iy="56.1*10000" Zx="18.7*1000" Zy="18.7*1000" ib="2.16*10">stkr-60x6</section>
+        <section size="manual" name="stkr-75x2.3" fbdeg="1" A="6.552*100" Ix="57.1*10000" Iy="57.1*10000" Zx="15.2*1000" Zy="15.2*1000" ib="2.95*10">stkr-75x2.3</section>
+        <section size="manual" name="stkr-75x3.2" fbdeg="1" A="8.927*100" Ix="75.5*10000" Iy="75.5*10000" Zx="20.1*1000" Zy="20.1*1000" ib="2.91*10">stkr-75x3.2</section>
+        <section size="manual" name="stkr-75x4.5" fbdeg="1" A="12.17*100" Ix="98.6*10000" Iy="98.6*10000" Zx="26.3*1000" Zy="26.3*1000" ib="2.85*10">stkr-75x4.5</section>
+        <section size="manual" name="stkr-75x6" fbdeg="1" A="15.63*100" Ix="120*10000" Iy="120*10000" Zx="32*1000" Zy="32*1000" ib="2.77*10">stkr-75x6</section>
+        <section size="manual" name="stkr-80x2.3" fbdeg="1" A="7.012*100" Ix="69.9*10000" Iy="69.9*10000" Zx="17.5*1000" Zy="17.5*1000" ib="3.16*10">stkr-80x2.3</section>
+        <section size="manual" name="stkr-80x3.2" fbdeg="1" A="9.567*100" Ix="92.7*10000" Iy="92.7*10000" Zx="23.2*1000" Zy="23.2*1000" ib="3.11*10">stkr-80x3.2</section>
+        <section size="manual" name="stkr-80x2.3" fbdeg="1" A="7.932*100" Ix="101*10000" Iy="101*10000" Zx="22.4*1000" Zy="22.4*1000" ib="3.56*10">stkr-80x2.3</section>
+        <section size="manual" name="stkr-80x3.2" fbdeg="1" A="10.85*100" Ix="135*10000" Iy="135*10000" Zx="29.9*1000" Zy="29.9*1000" ib="3.52*10">stkr-80x3.2</section>
+        <section size="manual" name="stkr-100x1.6" fbdeg="1" A="6.232*100" Ix="100*10000" Iy="100*10000" Zx="20*1000" Zy="20*1000" ib="4.01*10">stkr-100x1.6</section>
+        <section size="manual" name="stkr-100x2.3" fbdeg="1" A="8.852*100" Ix="140*10000" Iy="140*10000" Zx="27.9*1000" Zy="27.9*1000" ib="3.97*10">stkr-100x2.3</section>
+        <section size="manual" name="stkr-100x3.2" fbdeg="1" A="12.13*100" Ix="187*10000" Iy="187*10000" Zx="37.5*1000" Zy="37.5*1000" ib="3.93*10">stkr-100x3.2</section>
+        <section size="manual" name="stkr-100x4.5" fbdeg="1" A="16.67*100" Ix="249*10000" Iy="249*10000" Zx="49.9*1000" Zy="49.9*1000" ib="3.87*10">stkr-100x4.5</section>
+        <section size="manual" name="stkr-100x6" fbdeg="1" A="21.63*100" Ix="311*10000" Iy="311*10000" Zx="62.3*1000" Zy="62.3*1000" ib="3.79*10">stkr-100x6</section>
+        <section size="manual" name="stkr-100x9" fbdeg="1" A="30.67*100" Ix="408*10000" Iy="408*10000" Zx="81.6*1000" Zy="81.6*1000" ib="3.65*10">stkr-100x9</section>
+        <section size="manual" name="stkr-100x12" fbdeg="1" A="38.53*100" Ix="471*10000" Iy="471*10000" Zx="94.3*1000" Zy="94.3*1000" ib="3.5*10">stkr-100x12</section>
+        <section size="manual" name="stkr-125x2.3" fbdeg="1" A="11.15*100" Ix="278*10000" Iy="278*10000" Zx="44.5*1000" Zy="44.5*1000" ib="4.99*10">stkr-125x2.3</section>
+        <section size="manual" name="stkr-125x3.2" fbdeg="1" A="15.33*100" Ix="376*10000" Iy="376*10000" Zx="60.1*1000" Zy="60.1*1000" ib="4.95*10">stkr-125x3.2</section>
+        <section size="manual" name="stkr-125x4.5" fbdeg="1" A="21.17*100" Ix="506*10000" Iy="506*10000" Zx="80.9*1000" Zy="80.9*1000" ib="4.89*10">stkr-125x4.5</section>
+        <section size="manual" name="stkr-125x6" fbdeg="1" A="27.63*100" Ix="641*10000" Iy="641*10000" Zx="103*1000" Zy="103*1000" ib="4.82*10">stkr-125x6</section>
+        <section size="manual" name="stkr-125x9" fbdeg="1" A="39.67*100" Ix="865*10000" Iy="865*10000" Zx="138*1000" Zy="138*1000" ib="4.67*10">stkr-125x9</section>
+        <section size="manual" name="stkr-125x12" fbdeg="1" A="50.53*100" Ix="1030*10000" Iy="1030*10000" Zx="165*1000" Zy="165*1000" ib="4.52*10">stkr-125x12</section>
+        <section size="manual" name="stkr-150x3.2" fbdeg="1" A="18.53*100" Ix="661*10000" Iy="661*10000" Zx="88.1*1000" Zy="88.1*1000" ib="5.97*10">stkr-150x3.2</section>
+        <section size="manual" name="stkr-150x4.5" fbdeg="1" A="25.67*100" Ix="896*10000" Iy="896*10000" Zx="120*1000" Zy="120*1000" ib="5.91*10">stkr-150x4.5</section>
+        <section size="manual" name="stkr-150x5" fbdeg="1" A="28.36*100" Ix="982*10000" Iy="982*10000" Zx="131*1000" Zy="131*1000" ib="5.89*10">stkr-150x5</section>
+        <section size="manual" name="stkr-150x6" fbdeg="1" A="33.63*100" Ix="1150*10000" Iy="1150*10000" Zx="153*1000" Zy="153*1000" ib="5.84*10">stkr-150x6</section>
+        <section size="manual" name="stkr-150x9" fbdeg="1" A="48.67*100" Ix="1580*10000" Iy="1580*10000" Zx="210*1000" Zy="210*1000" ib="5.69*10">stkr-150x9</section>
+        <section size="manual" name="stkr-150x12" fbdeg="1" A="62.53*100" Ix="1920*10000" Iy="1920*10000" Zx="256*1000" Zy="256*1000" ib="5.54*10">stkr-150x12</section>
+        <section size="manual" name="stkr-175x4.5" fbdeg="1" A="30.17*100" Ix="1450*10000" Iy="1450*10000" Zx="166*1000" Zy="166*1000" ib="6.93*10">stkr-175x4.5</section>
+        <section size="manual" name="stkr-175x6" fbdeg="1" A="39.63*100" Ix="1860*10000" Iy="1860*10000" Zx="213*1000" Zy="213*1000" ib="6.86*10">stkr-175x6</section>
+        <section size="manual" name="stkr-175x9" fbdeg="1" A="57.67*100" Ix="2600*10000" Iy="2600*10000" Zx="297*1000" Zy="297*1000" ib="6.71*10">stkr-175x9</section>
+        <section size="manual" name="stkr-175x12" fbdeg="1" A="74.53*100" Ix="3210*10000" Iy="3210*10000" Zx="367*1000" Zy="367*1000" ib="6.57*10">stkr-175x12</section>
+
+        <!-- ｓｔｋｒ矩形 -->
+        <section size="manual" name="stkr-60x30x1.6" fbdeg="1" A="2.712*100" Ix="12.5*10000" Iy="4.25*10000" Zx="4.16*1000" Zy="2.83*1000" ib="1.25*10">stkr-60x30x1.6</section>
+        <section size="manual" name="stkr-60x30x2.3" fbdeg="1" A="3.792*100" Ix="16.8*10000" Iy="5.65*10000" Zx="5.61*1000" Zy="3.76*1000" ib="1.22*10">stkr-60x30x2.3</section>
+        <section size="manual" name="stkr-60x30x3.2" fbdeg="1" A="5.087*100" Ix="21.4*10000" Iy="7.08*10000" Zx="7.15*1000" Zy="4.72*1000" ib="1.18*10">stkr-60x30x3.2</section>
+        <section size="manual" name="stkr-75x45x2.3" fbdeg="1" A="5.172*100" Ix="38.9*10000" Iy="17.6*10000" Zx="10.4*1000" Zy="7.82*1000" ib="1.84*10">stkr-75x45x2.3</section>
+        <section size="manual" name="stkr-75x45x3.2" fbdeg="1" A="7.007*100" Ix="50.8*10000" Iy="22.8*10000" Zx="13.5*1000" Zy="10.1*1000" ib="1.8*10">stkr-75x45x3.2</section>
+        <section size="manual" name="stkr-75x45x4.5" fbdeg="1" A="9.469*100" Ix="77.3*10000" Iy="33.9*10000" Zx="20.6*1000" Zy="15.1*1000" ib="1.68*10">stkr-75x45x4.5</section>
+        <section size="manual" name="stkr-100x50x2.3" fbdeg="1" A="6.552*100" Ix="84.8*10000" Iy="29*10000" Zx="17*1000" Zy="11.6*1000" ib="2.1*10">stkr-100x50x2.3</section>
+        <section size="manual" name="stkr-100x50x3.2" fbdeg="1" A="8.927*100" Ix="112*10000" Iy="38*10000" Zx="22.5*1000" Zy="15.2*1000" ib="2.06*10">stkr-100x50x3.2</section>
+        <section size="manual" name="stkr-100x50x4.5" fbdeg="1" A="12.17*100" Ix="147*10000" Iy="48.9*10000" Zx="29.3*1000" Zy="19.5*1000" ib="2*10">stkr-100x50x4.5</section>
+        <section size="manual" name="stkr-100x50x6" fbdeg="1" A="15.63*100" Ix="179*10000" Iy="58.7*10000" Zx="35.8*1000" Zy="23.5*1000" ib="1.94*10">stkr-100x50x6</section>
+        <section size="manual" name="stkr-125x75x1.6" fbdeg="1" A="6.232*100" Ix="137*10000" Iy="62.8*10000" Zx="21.9*1000" Zy="16.8*1000" ib="3.18*10">stkr-125x75x1.6</section>
+        <section size="manual" name="stkr-125x75x2.3" fbdeg="1" A="8.852*100" Ix="192*10000" Iy="87.5*10000" Zx="30.6*1000" Zy="23.3*1000" ib="3.14*10">stkr-125x75x2.3</section>
+        <section size="manual" name="stkr-125x75x3.2" fbdeg="1" A="12.13*100" Ix="257*10000" Iy="117*10000" Zx="41.1*1000" Zy="31.1*1000" ib="3.1*10">stkr-125x75x3.2</section>
+        <section size="manual" name="stkr-125x75x4.5" fbdeg="1" A="16.67*100" Ix="342*10000" Iy="155*10000" Zx="54.8*1000" Zy="41.2*1000" ib="3.04*10">stkr-125x75x4.5</section>
+        <section size="manual" name="stkr-125x75x6" fbdeg="1" A="21.63*100" Ix="428*10000" Iy="192*10000" Zx="68.5*1000" Zy="51.1*1000" ib="2.98*10">stkr-125x75x6</section>
+        <section size="manual" name="stkr-150x75x3.2" fbdeg="1" A="13.73*100" Ix="402*10000" Iy="137*10000" Zx="53.6*1000" Zy="36.6*1000" ib="3.16*10">stkr-150x75x3.2</section>
+        <section size="manual" name="stkr-150x75x4.5" fbdeg="1" A="18.92*100" Ix="539*10000" Iy="183*10000" Zx="71.9*1000" Zy="48.7*1000" ib="3.11*10">stkr-150x75x4.5</section>
+        <section size="manual" name="stkr-150x75x6" fbdeg="1" A="24.63*100" Ix="679*10000" Iy="228*10000" Zx="90.5*1000" Zy="60.7*1000" ib="3.04*10">stkr-150x75x6</section>
+        <section size="manual" name="stkr-150x80x4.5" fbdeg="1" A="19.37*100" Ix="563*10000" Iy="211*10000" Zx="75*1000" Zy="52.9*1000" ib="3.3*10">stkr-150x80x4.5</section>
+        <section size="manual" name="stkr-150x80x6" fbdeg="1" A="25.23*100" Ix="710*10000" Iy="264*10000" Zx="94.7*1000" Zy="66.1*1000" ib="3.24*10">stkr-150x80x6</section>
+        <section size="manual" name="stkr-150x100x2.3" fbdeg="1" A="11.15*100" Ix="361*10000" Iy="195*10000" Zx="48.2*1000" Zy="38.9*1000" ib="4.18*10">stkr-150x100x2.3</section>
+        <section size="manual" name="stkr-150x100x3.2" fbdeg="1" A="15.33*100" Ix="488*10000" Iy="262*10000" Zx="65.1*1000" Zy="52.5*1000" ib="4.14*10">stkr-150x100x3.2</section>
+        <section size="manual" name="stkr-150x100x4.5" fbdeg="1" A="21.17*100" Ix="658*10000" Iy="352*10000" Zx="87.7*1000" Zy="70.4*1000" ib="4.08*10">stkr-150x100x4.5</section>
+        <section size="manual" name="stkr-150x100x6" fbdeg="1" A="27.63*100" Ix="835*10000" Iy="444*10000" Zx="111*1000" Zy="88.8*1000" ib="4.01*10">stkr-150x100x6</section>
+        <section size="manual" name="stkr-150x100x9" fbdeg="1" A="39.67*100" Ix="1130*10000" Iy="595*10000" Zx="151*1000" Zy="119*1000" ib="3.87*10">stkr-150x100x9</section>
+        <section size="manual" name="stkr-200x100x3.2" fbdeg="1" A="18.53*100" Ix="981*10000" Iy="337*10000" Zx="98.1*1000" Zy="67.5*1000" ib="4.27*10">stkr-200x100x3.2</section>
+        <section size="manual" name="stkr-200x100x4.5" fbdeg="1" A="25.67*100" Ix="1330*10000" Iy="455*10000" Zx="133*1000" Zy="90.9*1000" ib="4.21*10">stkr-200x100x4.5</section>
+        <section size="manual" name="stkr-200x100x6" fbdeg="1" A="33.63*100" Ix="1700*10000" Iy="577*10000" Zx="170*1000" Zy="115*1000" ib="4.14*10">stkr-200x100x6</section>
+        <section size="manual" name="stkr-200x100x9" fbdeg="1" A="48.67*100" Ix="2350*10000" Iy="782*10000" Zx="235*1000" Zy="156*1000" ib="4.1*10">stkr-200x100x9</section>
+        <section size="manual" name="stkr-200x100x12" fbdeg="1" A="62.53*100" Ix="2860*10000" Iy="939*10000" Zx="286*1000" Zy="188*1000" ib="3.87*10">stkr-200x100x12</section>
+        <section size="manual" name="stkr-200x150x4.5" fbdeg="1" A="30.17*100" Ix="1760*10000" Iy="1130*10000" Zx="176*1000" Zy="151*1000" ib="6.13*10">stkr-200x150x4.5</section>
+        <section size="manual" name="stkr-200x150x6" fbdeg="1" A="39.63*100" Ix="2270*10000" Iy="1460*10000" Zx="227*1000" Zy="194*1000" ib="6.06*10">stkr-200x150x6</section>
+        <section size="manual" name="stkr-200x150x9" fbdeg="1" A="57.67*100" Ix="3170*10000" Iy="2020*10000" Zx="317*1000" Zy="270*1000" ib="5.93*10">stkr-200x150x9</section>
+        <section size="manual" name="stkr-200x150x12" fbdeg="1" A="74.53*100" Ix="3920*10000" Iy="2500*10000" Zx="392*1000" Zy="333*1000" ib="5.79*10">stkr-200x150x12</section>
+
+
+        <!-- 等辺山型鋼:コメントアウトは制限のあるもの。特殊な場合に復活すべき -->
+        <section size="manual" name="L-25x3" fbdeg="1" A="1.427*100" Ix="0.8*10000" Iy="0.8*10000" Zx="0.45*1000" Zy="0.45*1000" ib="0.48*10">L-25x3</section>
+        <section size="manual" name="L-30x3" fbdeg="1" A="1.727*100" Ix="1.42*10000" Iy="1.42*10000" Zx="0.66*1000" Zy="0.66*1000" ib="0.58*10">L-30x3</section>
+        <section size="manual" name="L-40x3" fbdeg="1" A="2.336*100" Ix="3.53*10000" Iy="3.53*10000" Zx="1.21*1000" Zy="1.21*1000" ib="0.79*10">L-40x3</section>
+        <section size="manual" name="L-40x5" fbdeg="1" A="3.755*100" Ix="5.42*10000" Iy="5.42*10000" Zx="1.91*1000" Zy="1.91*1000" ib="0.77*10">L-40x5</section>
+        <section size="manual" name="L-45x4" fbdeg="1" A="3.492*100" Ix="6.5*10000" Iy="6.5*10000" Zx="2*1000" Zy="2*1000" ib="0.88*10">L-45x4</section>
+        <section size="manual" name="L-50x4" fbdeg="1" A="3.892*100" Ix="9.06*10000" Iy="9.06*10000" Zx="2.49*1000" Zy="2.49*1000" ib="0.98*10">L-50x4</section>
+        <section size="manual" name="L-50x6" fbdeg="1" A="5.644*100" Ix="12.6*10000" Iy="12.6*10000" Zx="3.55*1000" Zy="3.55*1000" ib="0.96*10">L-50x6</section>
+        <section size="manual" name="L-60x5" fbdeg="1" A="5.802*100" Ix="19.6*10000" Iy="19.6*10000" Zx="4.52*1000" Zy="4.52*1000" ib="1.18*10">L-60x5</section>
+        <section size="manual" name="L-65x6" fbdeg="1" A="7.527*100" Ix="29.4*10000" Iy="29.4*10000" Zx="6.27*1000" Zy="6.27*1000" ib="1.27*10">L-65x6</section>
+        <section size="manual" name="L-65x8" fbdeg="1" A="9.761*100" Ix="36.8*10000" Iy="36.8*10000" Zx="7.97*1000" Zy="7.97*1000" ib="1.25*10">L-65x8</section>
+        <section size="manual" name="L-70x6" fbdeg="1" A="8.127*100" Ix="37.1*10000" Iy="37.1*10000" Zx="7.33*1000" Zy="7.33*1000" ib="1.37*10">L-70x6</section>
+        <section size="manual" name="L-75x6" fbdeg="1" A="8.727*100" Ix="46.1*10000" Iy="46.1*10000" Zx="8.47*1000" Zy="8.47*1000" ib="1.48*10">L-75x6</section>
+        <section size="manual" name="L-75x9" fbdeg="1" A="12.69*100" Ix="64.4*10000" Iy="64.4*10000" Zx="12.1*1000" Zy="12.1*1000" ib="1.45*10">L-75x9</section>
+        <section size="manual" name="L-75x12" fbdeg="1" A="16.56*100" Ix="81.9*10000" Iy="81.9*10000" Zx="15.7*1000" Zy="15.7*1000" ib="1.44*10">L-75x12</section>
+        <section size="manual" name="L-80x6" fbdeg="1" A="9.327*100" Ix="56.4*10000" Iy="56.4*10000" Zx="9.7*1000" Zy="9.7*1000" ib="1.58*10">L-80x6</section>
+        <section size="manual" name="L-90x6" fbdeg="1" A="10.55*100" Ix="80.7*10000" Iy="80.7*10000" Zx="12.3*1000" Zy="12.3*1000" ib="1.78*10">L-90x6</section>
+        <section size="manual" name="L-90x7" fbdeg="1" A="12.22*100" Ix="93*10000" Iy="93*10000" Zx="14.2*1000" Zy="14.2*1000" ib="1.77*10">L-90x7</section>
+        <section size="manual" name="L-90x10" fbdeg="1" A="17*100" Ix="125*10000" Iy="125*10000" Zx="19.5*1000" Zy="19.5*1000" ib="1.74*10">L-90x10</section>
+        <section size="manual" name="L-100x7" fbdeg="1" A="13.62*100" Ix="129*10000" Iy="129*10000" Zx="17.7*1000" Zy="17.7*1000" ib="1.98*10">L-100x7</section>
+        <section size="manual" name="L-100x10" fbdeg="1" A="19*100" Ix="175*10000" Iy="175*10000" Zx="24.4*1000" Zy="24.4*1000" ib="1.95*10">L-100x10</section>
+        <section size="manual" name="L-100x13" fbdeg="1" A="24.31*100" Ix="220*10000" Iy="220*10000" Zx="31.1*1000" Zy="31.1*1000" ib="1.94*10">L-100x13</section>
+        <section size="manual" name="L-120x8" fbdeg="1" A="18.76*100" Ix="258*10000" Iy="258*10000" Zx="29.5*1000" Zy="29.5*1000" ib="2.38*10">L-120x8</section>
+        <section size="manual" name="L-130x9" fbdeg="1" A="22.74*100" Ix="366*10000" Iy="366*10000" Zx="38.7*1000" Zy="38.7*1000" ib="2.57*10">L-130x9</section>
+        <section size="manual" name="L-130x12" fbdeg="1" A="29.76*100" Ix="467*10000" Iy="467*10000" Zx="49.9*1000" Zy="49.9*1000" ib="2.54*10">L-130x12</section>
+        <section size="manual" name="L-130x15" fbdeg="1" A="36.75*100" Ix="568*10000" Iy="568*10000" Zx="61.5*1000" Zy="61.5*1000" ib="2.53*10">L-130x15</section>
+        <section size="manual" name="L-150x12" fbdeg="1" A="34.77*100" Ix="740*10000" Iy="740*10000" Zx="68.1*1000" Zy="68.1*1000" ib="2.96*10">L-150x12</section>
+        <section size="manual" name="L-150x15" fbdeg="1" A="42.74*100" Ix="888*10000" Iy="888*10000" Zx="82.6*1000" Zy="82.6*1000" ib="2.92*10">L-150x15</section>
+        <section size="manual" name="L-150x19" fbdeg="1" A="53.38*100" Ix="1090*10000" Iy="1090*10000" Zx="103*1000" Zy="103*1000" ib="2.91*10">L-150x19</section>
+        <section size="manual" name="L-175x12" fbdeg="1" A="40.52*100" Ix="1180*10000" Iy="1180*10000" Zx="91.8*1000" Zy="91.8*1000" ib="3.44*10">L-175x12</section>
+        <section size="manual" name="L-175x15" fbdeg="1" A="50.21*100" Ix="1440*10000" Iy="1440*10000" Zx="114*1000" Zy="114*1000" ib="3.42*10">L-175x15</section>
+        <section size="manual" name="L-200x15" fbdeg="1" A="57.75*100" Ix="2180*10000" Iy="2180*10000" Zx="150*1000" Zy="150*1000" ib="3.93*10">L-200x15</section>
+        <section size="manual" name="L-200x20" fbdeg="1" A="76*100" Ix="2820*10000" Iy="2820*10000" Zx="197*1000" Zy="197*1000" ib="3.9*10">L-200x20</section>
+        <section size="manual" name="L-200x25" fbdeg="1" A="93.75*100" Ix="3420*10000" Iy="3420*10000" Zx="242*1000" Zy="242*1000" ib="3.88*10">L-200x25</section>
+        <section size="manual" name="L-250x25" fbdeg="1" A="119.4*100" Ix="6950*10000" Iy="6950*10000" Zx="388*1000" Zy="388*1000" ib="4.89*10">L-250x25</section>
+        <section size="manual" name="L-250x35" fbdeg="1" A="162.6*100" Ix="9110*10000" Iy="9110*10000" Zx="519*1000" Zy="519*1000" ib="4.83*10">L-250x35</section>
+        <section size="manual" name="L-100x75x7" fbdeg="1" A="11.87*100" Ix="118*10000" Iy="56.9*10000" Zx="17*1000" Zy="10*1000" ib="1.61*10">L-100x75x7</section>
+        <section size="manual" name="L-100x75x10" fbdeg="1" A="16.5*100" Ix="159*10000" Iy="76.1*10000" Zx="23.3*1000" Zy="13.7*1000" ib="1.58*10">L-100x75x10</section>
+        <section size="manual" name="L-125x75x6" fbdeg="1" A="11.75*100" Ix="190*10000" Iy="52.4*10000" Zx="22.5*1000" Zy="8.89*1000" ib="1.64*10">L-125x75x6</section>
+        <section size="manual" name="L-125x75x7" fbdeg="1" A="13.62*100" Ix="219*10000" Iy="60.4*10000" Zx="26.1*1000" Zy="10.3*1000" ib="1.64*10">L-125x75x7</section>
+        <section size="manual" name="L-125x75x10" fbdeg="1" A="19*100" Ix="299*10000" Iy="80.8*10000" Zx="36.1*1000" Zy="14.1*1000" ib="1.61*10">L-125x75x10</section>
+        <section size="manual" name="L-150x90x9" fbdeg="1" A="20.94*100" Ix="485*10000" Iy="133*10000" Zx="48.2*1000" Zy="19*1000" ib="1.96*10">L-150x90x9</section>
+        <section size="manual" name="L-150x90x12" fbdeg="1" A="27.36*100" Ix="619*10000" Iy="167*10000" Zx="62.3*1000" Zy="24.3*1000" ib="1.93*10">L-150x90x12</section>
+
+        <!-- 溝形鋼 -->
+        <section size="manual" name="c-75x40x5x7" fbdeg="1" A="8.818*100" Ix="75.3*10000" Iy="12.2*10000" Zx="20.1*1000" Zy="4.47*1000" ib="1.12*10">c-75x40x5x7</section>
+        <section size="manual" name="c-100x50x5x7.5" fbdeg="1" A="11.92*100" Ix="210*10000" Iy="18.8*10000" Zx="42.1*1000" Zy="5.59*1000" ib="1.26*10">c-100x50x5x7.5</section>
+        <section size="manual" name="c-125x65x6x9" fbdeg="1" A="17.11*100" Ix="424*10000" Iy="61.8*10000" Zx="67.8*1000" Zy="13.4*1000" ib="1.9*10">c-125x65x6x9</section>
+        <section size="manual" name="c-150x75x6.5x10" fbdeg="1" A="23.71*100" Ix="861*10000" Iy="117*10000" Zx="115*1000" Zy="22.4*1000" ib="2.22*10">c-150x75x6.5x10</section>
+        <section size="manual" name="c-150x75x9x12.5" fbdeg="1" A="30.59*100" Ix="1050*10000" Iy="147*10000" Zx="140*1000" Zy="28.3*1000" ib="2.19*10">c-150x75x9x12.5</section>
+        <section size="manual" name="c-180x75x7x10.5" fbdeg="1" A="27.2*100" Ix="1380*10000" Iy="131*10000" Zx="153*1000" Zy="24.3*1000" ib="2.18*10">c-180x75x7x10.5</section>
+        <section size="manual" name="c-200x80x7.5x11" fbdeg="1" A="31.39*100" Ix="1950*10000" Iy="168*10000" Zx="195*1000" Zy="29.1*1000" ib="2.3*10">c-200x80x7.5x11</section>
+        <section size="manual" name="c-200x90x8x13.5" fbdeg="1" A="38.65*100" Ix="2490*10000" Iy="277*10000" Zx="249*1000" Zy="44.2*1000" ib="2.68*10">c-200x90x8x13.5</section>
+        <section size="manual" name="c-250x90x9x13" fbdeg="1" A="44.07*100" Ix="4180*10000" Iy="294*10000" Zx="334*1000" Zy="44.5*1000" ib="2.58*10">c-250x90x9x13</section>
+        <section size="manual" name="c-300x90x9x13" fbdeg="1" A="48.57*100" Ix="6440*10000" Iy="309*10000" Zx="429*1000" Zy="45.7*1000" ib="2.52*10">c-300x90x9x13</section>
+
+
+
+
+    </sections>
+
+</root>

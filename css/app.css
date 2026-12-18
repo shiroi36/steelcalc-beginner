@@ -226,3 +226,24 @@ ul.ll li { margin: 6px 0; }
   .fbfcIn b { font-size: 16px; }
   details.step .body { font-size: 14px; }
 }
+
+/* 結果・解説のボタン（上の帯）とポップアップ */
+.topbtn { flex: none; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 700; }
+.topbtn:active { background: rgba(255,255,255,.3); }
+.popup { position: fixed; inset: 0; z-index: 25; background: rgba(15,23,42,.45); display: flex; align-items: stretch; justify-content: center; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+.popup[hidden] { display: none; }
+.popIn { background: var(--bg); width: 100%; max-width: 820px; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.popHead { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; background: var(--pri); color: #fff; }
+.popHead .icon { color: #fff; }
+.popBody { flex: 1; overflow: auto; padding: 8px; -webkit-overflow-scrolling: touch; }
+.popBody .card { margin-bottom: 0; }
+
+/* 入力するところは黄色の網がけ（2026-12-18 ユーザー指示） */
+main input:not([type=checkbox]):not([type=radio]):not([readonly]), main select:not(#stepSel), .sheet input:not([type=checkbox]):not([type=radio]):not([readonly]), .sheet select, main .seg, .sheet .seg, main .pick, .sheet .pics button { background-color: #fff6c2; }
+main input.bad, .sheet input.bad { background-color: var(--ngbg); }
+.seg button.on { background-color: #fff; }
+.sheet .pics button.on { background-color: var(--pri2); }
+.v3lead { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--pri); text-decoration: underline; font: inherit; }
+.disc ul { padding-left: 1.2em; margin: 6px 0; } .disc li { margin: 4px 0; }
+.discok { display: block; width: 100%; margin-top: 12px; }

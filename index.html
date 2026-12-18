@@ -16,6 +16,8 @@
 <header class="top">
   <button type="button" class="icon" id="menuBtn" aria-label="メニュー">☰</button>
   <div class="ttl"><b>鉄骨部材の計算</b><small>初学者向け・単純梁</small></div>
+  <button type="button" class="topbtn" data-pop="popRes">結果</button>
+  <button type="button" class="topbtn" data-pop="popExp">解説</button>
   <button type="button" class="memb" id="memberBtn" aria-label="部材を切り替える"><span id="memberName"></span> ▾</button>
 </header>
 
@@ -56,21 +58,26 @@
     <div class="figs" id="beamFigs"></div>
   </section>
 
+  <div class="stepfoot" id="stepFoot"></div>
+  <p class="foot">学習用のツールです。計算結果は保証しません。設計に使う場合は利用者の責任で確かめてください（<button type="button" class="linkbtn" id="discLink">ご利用にあたって</button>）。接合部（ガセット・ボルト）は検討しません。</p>
+</main>
+
+<button type="button" class="bar" id="bar"></button>
+<!-- 結果・解説はポップアップ（2026-12-18 ユーザー指示）。上の帯のボタンで開く -->
+<div class="popup" id="popRes" hidden><div class="popIn" role="dialog" aria-modal="true"><div class="popHead"><b>結果</b><button type="button" class="icon" data-popclose aria-label="閉じる">✕</button></div><div class="popBody">
   <section class="card result" id="cRes">
-    <h2><span class="no">3</span>結果</h2>
+    
     <div id="msgs"></div>
     <div id="res"></div>
   </section>
 
+</div></div></div>
+<div class="popup" id="popExp" hidden><div class="popIn" role="dialog" aria-modal="true"><div class="popHead"><b>解説（なぜこの値になるか）</b><button type="button" class="icon" data-popclose aria-label="閉じる">✕</button></div><div class="popBody">
   <section class="card" id="cExp">
-    <h2><span class="no">4</span>解説（なぜこの値になるか）</h2>
+    
     <div id="exp"><p class="mute">計算すると、ここに式と値が出ます。</p></div>
   </section>
-  <div class="stepfoot" id="stepFoot"></div>
-  <p class="foot">計算は SteelMemberController（社内の鉄骨部材計算）と同じ式です。接合部（ガセット・ボルト）は検討しません。</p>
-</main>
-
-<button type="button" class="bar" id="bar"></button>
+</div></div></div>
 <div class="sheet" id="sheet" hidden><div class="sheetIn" role="dialog" aria-modal="true"><div class="sheetHead"><b id="sheetTitle"></b><button type="button" class="icon" id="sheetClose" aria-label="閉じる">✕</button></div><div class="sheetBody" id="sheetBody"></div></div></div>
 <input type="file" id="fileIn" accept=".xml,text/xml,application/xml" hidden>
 <script type="module" src="js/main.js"></script>

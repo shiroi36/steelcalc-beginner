@@ -158,18 +158,56 @@ export function createViewer(root) {
       if (x < -40 || x > w + 40 || y < -20 || y > h + 20) continue;
       items.push({ l, x, y, wd: textW(l.t, l.c === "val" ? 13 : 11) + 4 });
     }
-    // 重なる文字は、空いている上下の位置へずらす
+    // 文字は部材から離して置き、引出線でもとの位置と結ぶ（2026-12-18 ユーザー指示）
+    //   梁の画面上の線から外向きに、空いていて部材・図に重ならない位置を近い順に探す
+    let lead = "";
+    const bA = scr(new THREE.Vector3(-(st.L || 1) / 2, 0, 0)), bB = scr(new THREE.Vector3((st.L || 1) / 2, 0, 0));
+    let ux = bB[0] - bA[0], uy = bB[1] - bA[1];
+    const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul; // 梁の向き（画面）
+    let nx = -uy, ny = ux; if (ny > 0) { nx = -nx; ny = -ny; } // 梁に直角で、画面の上向き
+    const hit = (x, y, wd) => placed.some((p) => Math.abs(p.x - x) < (p.wd + wd) / 2 + 2 && Math.abs(p.y - y) < 17);
+    const segs = []; // 引いた引出線（文字が引出線に乗らないように）
+    // 引出線がほかの文字を横切るか（線の上の点を調べる）
+    const crosses = (x1, y1, x2, y2) => { for (let k = 1; k < 10; k++) { const x = x1 + ((x2 - x1) * k) / 10, y = y1 + ((y2 - y1) * k) / 10; if (placed.some((p) => Math.abs(p.x - x) < p.wd / 2 && Math.abs(p.y - y) < 9)) return true; } return false; };
+    const onSeg = (x, y, wd) => segs.some(([x1, y1, x2, y2]) => { for (let k = 1; k < 10; k++) { const px = x1 + ((x2 - x1) * k) / 10, py = y1 + ((y2 - y1) * k) / 10; if (Math.abs(px - x) < wd / 2 && Math.abs(py - y) < 9) return true; } return false; });
     for (const it of items.sort((a, b) => a.y - b.y)) {
-      let y = it.y;
-      for (const dy of [0, -17, 17, -34, 34, -51, 51]) {
-        const yy = it.y + dy;
-        if (!placed.some((p) => Math.abs(p.x - it.x) < (p.wd + it.wd) / 2 && Math.abs(p.y - yy) < 16)) { y = yy; break; }
-      }
-      if (st.cam !== "end" && covered(it.x, y, it.wd, 16)) continue;
-      placed.push({ x: it.x, y, wd: it.wd });
       const l = it.l;
-      html += `<span class="${l.c || ""}" style="left:${it.x.toFixed(0)}px;top:${y.toFixed(0)}px;${l.color ? `color:${l.color}` : ""}">${l.t}</span>`;
+      let pos = null;
+      if (st.cam === "end") pos = [it.x, it.y];
+      else {
+        const side = (it.x - bA[0]) * nx + (it.y - bA[1]) * ny; // 梁の線からどちら側か
+        const sx = side < -3 ? -nx : nx, sy = side < -3 ? -ny : ny;
+        // 上下のボタンの帯には置かない
+        const inView = (x, y) => x - it.wd / 2 > 2 && x + it.wd / 2 < w - 2 && y > 78 && y < h - 52;
+        const okBase = (x, y) => inView(x, y) && !hit(x, y, it.wd) && !covered(x, y, it.wd, 16);
+        // 1回目：引出線がほかの文字を横切らない所。2回目：横切ってもよい。3回目：梁の反対側も探す
+        const tries = [
+          [(x, y) => okBase(x, y) && !onSeg(x, y, it.wd) && !crosses(it.x, it.y, x, y), [sx, sy]],
+          [okBase, [sx, sy]],
+          [okBase, [-sx, -sy]],
+        ];
+        if (okBase(it.x, it.y) && !onSeg(it.x, it.y, it.wd)) pos = [it.x, it.y];
+        for (const [ok, [dx, dy]] of tries) {
+          for (const d of [26, 40, 56, 74, 94, 116]) {
+            if (pos) break;
+            for (const t of [0, -18, 18, -36, 36, -60, 60, -90, 90, -120, 120]) {
+              const x = it.x + dx * d + ux * t, y = it.y + dy * d + uy * t;
+              if (ok(x, y)) { pos = [x, y]; break; }
+            }
+          }
+          if (pos) break;
+        }
+      }
+      if (!pos) continue;
+      placed.push({ x: pos[0], y: pos[1], wd: it.wd });
+      if (Math.hypot(pos[0] - it.x, pos[1] - it.y) > 6) {
+        segs.push([it.x, it.y, pos[0], pos[1]]);
+        const c = l.color || "#334155";
+        lead += `<line x1="${it.x.toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${pos[0].toFixed(1)}" y2="${pos[1].toFixed(1)}" stroke="${c}" stroke-width="1" opacity=".8"/><circle cx="${it.x.toFixed(1)}" cy="${it.y.toFixed(1)}" r="2.2" fill="${c}"/>`;
+      }
+      html += `<span class="${l.c || ""}" style="left:${pos[0].toFixed(0)}px;top:${pos[1].toFixed(0)}px;${l.color ? `color:${l.color}` : ""}">${l.t}</span>`;
     }
+    if (lead) html = `<svg class="v3lead">${lead}</svg>` + html;
     labelBox.innerHTML = html;
   }
   const lab = (x, y, z, t, c, color) => labels.push({ p: new THREE.Vector3(x, y, z), t, c, color });

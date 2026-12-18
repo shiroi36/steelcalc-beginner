@@ -3,7 +3,7 @@
 // ファイルを更新したら VERSION を上げる（上げると、次に開いたときに新しいファイルに入れ替わる）
 // 読み方：通信できるときはいつも最新のファイルを取りに行き（取れたら保存し直す）、通信できないときだけ保存したファイルを使う。
 //   （以前は保存を先に使っていたため、古いファイルと新しいファイルが混ざって画面が出なくなることがあった）
-const VERSION = "v28";
+const VERSION = "v30";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/main.js", "js/model.js", "js/view3d.js", "vendor/three.bundle.js", "js/figs.js", "js/explain.js", "js/glossary.js", "js/worker.js",

@@ -142,8 +142,16 @@ function initForm() {
   $("#loadList").addEventListener("click", (e) => { const b = e.target.closest("[data-load]"); if (b) openLoad(b.dataset.load); });
   $("#memberBtn").addEventListener("click", openMembers);
   $("#menuBtn").addEventListener("click", openMenu);
-  $("#bar").addEventListener("click", () => goStep(STEPS.findIndex(([id]) => id === "cRes")));
+  $("#bar").addEventListener("click", () => openPop("popRes"));
+  document.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-pop]"); if (o) { openPop(o.dataset.pop); return; }
+    const c = e.target.closest("[data-popclose]"); if (c) { c.closest(".popup").hidden = true; return; }
+    if (e.target.classList?.contains("popup")) e.target.hidden = true; // 外側（暗い所）を押しても閉じる
+  });
   initSteps();
+  $("#discLink").addEventListener("click", () => openDisclaimer(false));
+  let seen = null; try { seen = localStorage.getItem(DISC_KEY); } catch {}
+  if (!seen) openDisclaimer(true);
   document.addEventListener("click", (e) => { const t = e.target.closest(".term[data-term]"); if (t) { e.preventDefault(); openGlossary(t.dataset.term); } });
   $("#res").addEventListener("click", (e) => { const b = e.target.closest("[data-case]"); if (b) { pickedCase = Number(b.dataset.case); renderResult(); } });
   $("#sheetClose").addEventListener("click", closeSheet);
@@ -151,7 +159,12 @@ function initForm() {
   $("#fileIn").addEventListener("change", importFile);
 }
 // ---------------------------------------------------------------- 入力の項目を1つずつ見せる（← プルダウン →）
-const STEPS = [["cMember", "部材と断面"], ["cLoad", "荷重"], ["cRes", "結果"], ["cExp", "解説"]];
+const STEPS = [["cMember", "部材と断面"], ["cLoad", "荷重"]]; // 結果・解説はポップアップ（openPop）
+function openPop(id) {
+  document.querySelectorAll(".popup").forEach((p) => (p.hidden = p.id !== id));
+  const p = document.getElementById(id);
+  p.querySelector(".popBody").scrollTop = 0;
+}
 const STEP_KEY = "steelcalc-beginner-step";
 let step = 0;
 function initSteps() {
@@ -496,16 +509,18 @@ function openMembers() {
 // メニュー
 function openMenu() {
   openSheet("メニュー", `<div class="menu">
-    <button type="button" data-act="exp1">XML に書き出す（いまの部材）<small>社内の鉄骨アプリ（SteelMemberWebApp）でそのまま開けます</small></button>
+    <button type="button" data-act="exp1">XML に書き出す（いまの部材）<small>SteelMemberWebApp でそのまま開けます</small></button>
     <button type="button" data-act="expA">XML に書き出す（すべての部材：${state.members.length}件）</button>
     <button type="button" data-act="imp">XML を読み込む<small>SteelMemberController 形式。読み込んだ部材は一覧の後ろに足します</small></button>
     <button type="button" data-act="gl">用語集</button>
     <button type="button" data-act="about">このアプリについて</button>
+    <button type="button" data-act="disc">ご利用にあたって（免責）</button>
     <button type="button" data-act="reset">すべての入力を消す</button></div>`);
   $("#sheetBody").onclick = (e) => {
     const a = e.target.closest("[data-act]")?.dataset.act;
     if (!a) return;
     if (a === "exp1") exportXml([cur()], cur().name);
+    if (a === "disc") openDisclaimer(false);
     if (a === "expA") exportXml(state.members, "鉄骨部材の計算");
     if (a === "imp") { closeSheet(); $("#fileIn").value = ""; $("#fileIn").click(); }
     if (a === "gl") openGlossary();
@@ -564,9 +579,24 @@ function openGlossary(id) {
 function openAbout() {
   openSheet("このアプリについて", `
     <p>鉄骨の梁や間柱などを<b>両端ピンの単純梁</b>として、曲げの検定比・たわみ・端部のせん断力を求めます。式と代入した値を順に見られるので、計算の流れを学べます。</p>
-    <p>計算は、社内の鉄骨部材の計算プログラム（SteelMemberController）と同じ式・同じ順番で行います。同じ入力で多数の結果を突き合わせ、一致を確かめています。</p>
+    <p>計算は、鉄骨部材の計算プログラム（SteelMemberController）と同じ式・同じ順番で行います。同じ入力で多数の結果を突き合わせ、一致を確かめています。</p>
     <p>入力はこの端末の中だけに保存され、どこにも送りません。通信のない場所でも使えます。</p>
-    <p class="note">ガセットプレート・ボルトなど接合部の検討はしません。必要なときは XML に書き出して、社内の鉄骨アプリで計算してください。実際の設計に使うときは、必ず設計者が内容を確かめてください。</p>`);
+    <p class="note">ガセットプレート・ボルトなど接合部の検討はしません。必要なときは XML に書き出して、SteelMemberWebApp などで計算してください。</p>
+    ${DISCLAIMER}`);
+}
+// 免責の注意書き（2026-12-18 ユーザー指示）。最初に開いたときに1回出し、メニューと画面の一番下からも見られる
+const DISCLAIMER = `<div class="disc">
+  <p>このアプリは、鉄骨の単純梁の計算を<b>学ぶための学習用</b>のツールです。</p>
+  <ul>
+    <li>計算結果の正しさ・完全さは保証しません。</li>
+    <li>実際の設計・施工・確認申請などに使う場合は、利用者自身の責任で、設計者が内容を確かめてください。</li>
+    <li>このアプリを使ったこと、または使えなかったことによって生じたいかなる損害についても、作成者は責任を負いません。</li>
+    <li>内容は予告なく変更・公開を停止することがあります。</li>
+  </ul></div>`;
+const DISC_KEY = "steelcalc-beginner-disclaimer";
+function openDisclaimer(first) {
+  openSheet("ご利用にあたって", DISCLAIMER + (first ? `<button type="button" class="stepgo discok" id="discOk">内容を確認して使う</button>` : ""));
+  if (first) $("#discOk").onclick = () => { try { localStorage.setItem(DISC_KEY, "1"); } catch {} closeSheet(); };
 }
 
 // ---------------------------------------------------------------- 起動

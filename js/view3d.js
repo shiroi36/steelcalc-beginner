@@ -45,7 +45,7 @@ export function createViewer(root) {
   const group = new THREE.Group();
   scene.add(group);
 
-  const st = { show: { load: true, Q: false, M: false, D: false }, scp: false, cam: "iso", labels: false, coords: true, scale: { load: "auto", Q: "auto", M: "auto", D: "auto" }, caseSel: "sum", m: null, sec: null, res: null, L: 6, R: 4, fitted: false, fitL: 0, secSize: 0.3 };
+  const st = { show: { load: true, Q: false, M: false, D: true }, scp: false, cam: "iso", labels: false, coords: true, scale: { load: "auto", Q: "auto", M: "auto", D: "auto" }, caseSel: "sum", m: null, sec: null, res: null, L: 6, R: 4, fitted: false, fitL: 0, secSize: 0.3 };
   let labels = [];
 
   // ---------------------------------------------------------------- 操作

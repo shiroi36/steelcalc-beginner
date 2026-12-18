@@ -256,10 +256,17 @@ main input.bad, .sheet input.bad, .popup input.bad { background-color: var(--ngb
   .phnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
   .phnav button { border: 0; border-radius: 10px; padding: 9px 2px; background: var(--pri); color: #fff; font-weight: 700; font-size: 13px; }
   .phnav button.on { background: #f59e0b; color: #111827; }
-  .v3 { height: calc(100dvh - 42px - 50px - 48px); max-height: none; }
-  body.halfopen .v3 { height: calc(100dvh - 42px - 48px - 56vh); }
+  /* 画面はスクロールしない：上の帯・3D図・4つのボタン・下の帯を画面にちょうど収める（2026-12-18 ユーザー指示） */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { padding-bottom: 0; }
+  .bar { height: 44px; box-sizing: border-box; padding-top: 2px; padding-bottom: 2px; }
+  main { padding: 0; }
+  .foot { display: none; }
+  .phnav { position: fixed; left: 0; right: 0; bottom: 44px; z-index: 14; margin: 0; padding: 5px 6px; background: var(--bg); border-top: 1px solid var(--line); }
+  .v3 { position: fixed; left: 0; right: 0; top: 42px; height: calc(100dvh - 42px - 48px - 44px); max-height: none; min-height: 0; }
+  body.halfopen .v3 { height: calc(100dvh - 42px - 44px - 56vh); }
   /* 入力のポップアップは下の検定比の帯の上に出す（入力しながら検定比と3D図が見える） */
-  .popup.half { background: transparent; pointer-events: none; align-items: flex-end; padding: 0; bottom: 48px; }
+  .popup.half { background: transparent; pointer-events: none; align-items: flex-end; padding: 0; bottom: 44px; }
   .popup.half .popIn { pointer-events: auto; height: 56vh; max-width: none; border-radius: 14px 14px 0 0; }
   .popup.half .popHead { padding: 2px 6px 2px 12px; }
   .popup.half .popBody { padding: 6px; }

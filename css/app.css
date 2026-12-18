@@ -204,3 +204,25 @@ ul.ll li { margin: 6px 0; }
 .ldfig { margin: 10px 0 4px; background: #fbfcfd; border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
 .ldfig svg { width: 100%; height: auto; display: block; }
 .ldax { font-size: 12px; color: var(--mute); margin: 0 2px 2px; }
+
+/* スマホ（横幅900px未満）：3D図を大きく、下の入力の文字と余白を小さく（2026-12-18 ユーザー指示） */
+@media (max-width: 899px) {
+  body { font-size: 14px; line-height: 1.5; padding-bottom: 54px; }
+  .top { padding: 4px 8px; padding-top: max(4px, env(safe-area-inset-top)); }
+  .icon { width: 34px; height: 34px; font-size: 18px; }
+  .v3 { top: 42px; height: 58vh; max-height: 620px; }
+  main { padding: 6px; }
+  .card { padding: 10px; border-radius: 10px; margin-bottom: 8px; }
+  .card h2 { font-size: 15px; margin-bottom: 6px; }
+  .f { margin: 5px 0; gap: 6px; }
+  .f > input, .u input, .f select { padding: 5px 8px; }
+  .subh { font-size: 14px; margin: 10px 0 6px; padding-top: 8px; }
+  .stepnav select { font-size: 14px; padding: 6px 10px; }
+  .stepbtn { width: 44px; height: 36px; font-size: 18px; }
+  .stepgo { padding: 8px 12px; font-size: 13px; }
+  .bar { padding: 5px 10px; padding-bottom: max(5px, env(safe-area-inset-bottom)); font-size: 13px; gap: 10px; }
+  .bar b { font-size: 16px; }
+  .pick .nm { font-size: 15px; }
+  .fbfcIn b { font-size: 16px; }
+  details.step .body { font-size: 14px; }
+}
